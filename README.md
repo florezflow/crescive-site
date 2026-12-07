@@ -21,7 +21,6 @@ DNS and mail are managed in Marco's florezflow repository: see `DNS.md`.
 
 ## Before launch
 
-- Send a test mail to `support@crescive.fit` and check that it arrives.
 - Replace "Coming soon to the App Store" on both home pages with the App Store badge and link.
 - Screenshots on the home page, once the store screenshots exist.
 - If the privacy policy changes, change the date at its top, in English and German.
