@@ -14,6 +14,8 @@ This example has one chest exercise, Focus priority and automatic set changes en
 
 The local image `assets/bench.webp` is a generated photograph with blank screens. The device controls sit over it in `assets/home.css`. The two typefaces are self-hosted with their SIL Open Font Licenses in `assets/`. The CF icon, Apple touch icon and favicon come from `docs/brand/web` in the app repository.
 
+Link previews and page logos use a copy of `assets/icon.png` named `assets/crescive-fit-<hash>.png`, where `<hash>` is the first eight characters of the file’s SHA-256 digest. When the artwork changes, use a new filename on all eight pages and keep the old URLs working for earlier shares. The favicon and Apple touch icon use their own hashes in `?v=`.
+
 The gallery uses real screenshots with demo data. For both languages, check these images against each release and update copy, alt text, dimensions and support answers together. Keep the same file names for the site.
 
 | App capture | Website asset |
