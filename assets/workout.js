@@ -4,7 +4,7 @@ const Workout = (() => {
   const target = { kg: 80, reps: 10 };
 
   function start() {
-    return { phase: 'set', ...target, sets: [{ ...target }], started: 0, until: 0, pump: null, volume: null };
+    return { phase: 'set', ...target, sets: [{ ...target }], started: 0, until: 0, volume: null };
   }
 
   // Both open sets follow last week's 77.5 kg × 10. As on the Watch,
@@ -16,12 +16,12 @@ const Workout = (() => {
     return Math.max(1, Math.min(999, capacity + 1));
   }
 
-  // Progression.setChanges for the only chest exercise in the day. Volume
-  // raw values in display order are 0 (far too little), 3, 1, 2 (too much).
-  function nextSets(pump, volume) {
+  // Progression.setChanges for the only chest exercise in the day. The app asks
+  // it for the volume alone (WeekPlanner.asksPump). Raw values in display order
+  // are 0 (far too little), 3, 1, 2 (too much).
+  function nextSets(volume) {
     if (volume === 2) return 2;
-    if ((volume === 0 || volume === 3) && [0, 1, 2].includes(pump)) return 4;
-    return 3;
+    return volume === 0 || volume === 3 ? 4 : 3;
   }
 
   // A single clock supplied by the caller keeps both devices in sync and
@@ -40,7 +40,7 @@ const Workout = (() => {
       }
       if (action === 'log') {
         const sets = [...state.sets, { kg: state.kg, reps: state.reps }];
-        if (sets.length === 3) return { ...state, sets, phase: 'pump' };
+        if (sets.length === 3) return { ...state, sets, phase: 'volume' };
         return { ...state, sets, ...target, phase: 'rest', started: nowMs, until: nowMs + 120000 };
       }
     }
@@ -52,9 +52,6 @@ const Workout = (() => {
       if (action === 'add') return { ...state, until: state.until + 30000 };
     }
 
-    if (state.phase === 'pump' && /^pump:[0-3]$/.test(action)) {
-      return { ...state, pump: Number(action.at(-1)), phase: 'volume' };
-    }
     if (state.phase === 'volume' && /^volume:[0-3]$/.test(action)) {
       return { ...state, volume: Number(action.at(-1)), phase: 'result' };
     }
