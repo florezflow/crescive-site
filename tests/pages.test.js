@@ -38,6 +38,15 @@ test('English and German offer the same workout, feedback and release screens', 
   assert.deepEqual(controls('de/index.html'), controls('index.html'));
 });
 
+test('privacy and support cover the same points in both languages', () => {
+  const sections = file => [...read(file).matchAll(/<section id="([^"]+)"/g)].map(m => m[1]);
+  const answers = file => read(file).match(/<summary>/g).length;
+  const updated = file => read(file).match(/<time datetime="([^"]+)"/)[1];
+  assert.deepEqual(sections('de/privacy.html'), sections('privacy.html'));
+  assert.equal(updated('de/privacy.html'), updated('privacy.html'));
+  assert.equal(answers('de/support.html'), answers('support.html'));
+});
+
 test('link previews use the current CF artwork at a new URL whenever it changes', () => {
   const artwork = fs.readFileSync(path.join(root, 'assets/icon.png'));
   const version = createHash('sha256').update(artwork).digest('hex').slice(0, 8);
