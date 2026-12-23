@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -35,4 +36,32 @@ test('English and German offer the same workout, feedback and release screens', 
       .map(match => match[1] || match[2]);
   }
   assert.deepEqual(controls('de/index.html'), controls('index.html'));
+});
+
+test('privacy and support cover the same points in both languages', () => {
+  const sections = file => [...read(file).matchAll(/<section id="([^"]+)"/g)].map(m => m[1]);
+  const answers = file => read(file).match(/<summary>/g).length;
+  const updated = file => read(file).match(/<time datetime="([^"]+)"/)[1];
+  assert.deepEqual(sections('de/privacy.html'), sections('privacy.html'));
+  assert.equal(updated('de/privacy.html'), updated('privacy.html'));
+  assert.equal(answers('de/support.html'), answers('support.html'));
+});
+
+test('link previews use the current CF artwork at a new URL whenever it changes', () => {
+  const artwork = fs.readFileSync(path.join(root, 'assets/icon.png'));
+  const version = createHash('sha256').update(artwork).digest('hex').slice(0, 8);
+  const image = `assets/crescive-fit-${version}.png`;
+  assert.deepEqual(fs.readFileSync(path.join(root, image)), artwork);
+
+  for (const locale of ['', 'de/']) {
+    for (const file of ['index.html', 'privacy.html', 'support.html', '404.html']) {
+      const html = read(locale + file);
+      const meta = property => html.match(new RegExp(`<meta property="${property}" content="([^"]+)"`))?.[1];
+      assert.equal(meta('og:image'), site + image, locale + file);
+      assert.equal(meta('og:image:type'), 'image/png');
+      assert.equal(Number(meta('og:image:width')), artwork.readUInt32BE(16));
+      assert.equal(Number(meta('og:image:height')), artwork.readUInt32BE(20));
+      assert.match(meta('og:image:alt'), /Crescive Fit/);
+    }
+  }
 });

@@ -11,11 +11,9 @@
   const reps = t('reps', 'Wdh.');
   const log = n => t(`Log set ${n} of 3`, `Satz ${n} von 3`);
   const setCount = n => t(`${n} sets`, `${n} Sätze`);
-  const muscle = [t('Not at all','Gar nicht'), t('Too little','Zu wenig'), t('Just right','Genau richtig'), t('Too much','Zu viel')];
-  const volume = [t('Far too little','Viel zu wenig'), muscle[2], muscle[3], t('A bit too little','Etwas zu wenig')];
+  const volume = [t('Far too little','Viel zu wenig'), t('Just right','Genau richtig'), t('Too much','Zu viel'), t('A bit too little','Etwas zu wenig')];
   const again = t('Try again', 'Nochmals');
   const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 5"/></svg>';
-  const longPump = t('How much did this exercise work the muscle?', 'Wie stark hat diese Übung den Muskel gefordert?');
   const longVolume = t('Chest: how was the volume?', 'Brust: Wie war das Volumen?');
   const time = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   const percent = (s, seconds) => 100 * seconds / ((s.until - s.started) / 1000);
@@ -54,17 +52,12 @@
         return `${eyebrow(rest)}<div class="clock"><i style="--time:${percent(s,seconds)}%"></i>${clock(seconds)}</div>
           <p class="next-up">${bench}<span>${s.kg} kg × ${s.reps}</span></p>
           <div class="rest-controls"><button data-act="add">+30 s</button><button data-act="skip">${t('Skip','Weiter')}</button></div>`;
-      case 'pump':
-      case 'volume': {
-        const first = s.phase === 'pump';
-        const q = first ? t('Muscle worked?', 'Muskel gefordert?') : t('How was the volume?', 'Wie war das Volumen?');
-        const order = first ? [0,1,2,3] : [0,3,1,2];
-        return `${eyebrow(first ? bench : t('Chest','Brust'))}
-          <p class="question">${small ? q : (first ? longPump : longVolume)}</p>
-          <div class="choices">${order.map(n => `<button data-act="${s.phase}:${n}">${(first ? muscle : volume)[n]}</button>`).join('')}</div>`;
-      }
+      case 'volume':
+        return `${eyebrow(t('Chest','Brust'))}
+          <p class="question">${small ? t('How was the volume?', 'Wie war das Volumen?') : longVolume}</p>
+          <div class="choices">${[0,3,1,2].map(n => `<button data-act="volume:${n}">${volume[n]}</button>`).join('')}</div>`;
       case 'result':
-        return `${eyebrow(nextWeek)}<strong class="result-count">${setCount(Workout.nextSets(s.pump,s.volume))}</strong>
+        return `${eyebrow(nextWeek)}<strong class="result-count">${setCount(Workout.nextSets(s.volume))}</strong>
           <p class="next-up">${small ? bench : t('Next week’s bench press preview','Vorschau fürs nächste Bankdrücken')}</p>
           ${button('reset', again)}`;
     }
@@ -85,10 +78,10 @@
         <span>${i+1}</span><span>${set.kg}</span><span>${set.reps}</span><b>${done || current ? check : ''}</b></${row}>`;
     }).join('');
     const bottom = {
-      set: `${t('Workout','Training')} <em>Ⅱ &nbsp; Pause</em>`,
+      set: `${t('Workout','Training')} <em>Ⅱ &nbsp; ${t('Pause','Anhalten')}</em>`,
       rest: `<span>${rest} ${clock(seconds)}</span> <button data-act="add">+30 s</button><button data-act="skip">${t('Skip','Weiter')}</button>`,
-      pump: '', volume: '',
-      result: `${nextWeek} · ${setCount(Workout.nextSets(s.pump,s.volume))} <button data-act="reset">${again}</button>`
+      volume: '',
+      result: `${nextWeek} · ${setCount(Workout.nextSets(s.volume))} <button data-act="reset">${again}</button>`
     };
     return `<div class="mirror">
       <div class="status">9:41<span></span><svg viewBox="0 0 42 9" fill="currentColor"><path d="M0 6h2v3H0zm4-2h2v5H4zm4-2h2v7H8zm4-2h2v9h-2zm5 2q5-4 10 0l-5 7z"/><rect x="30" y="1" width="12" height="7" rx="2"/></svg></div>
@@ -102,27 +95,25 @@
       </div>
       <div class="mob-teaser"><strong>${t('Seated cable row','Kabelrudern sitzend')}</strong><small>${t('3 sets left','Noch 3 Sätze')}</small></div>
       <div class="mob-action">${bottom[s.phase]}</div>
-      <div class="mob-action">${t('Finish workout','Training beenden')}<em>›</em></div>
-      ${s.phase === 'pump' || s.phase === 'volume' ? `<div class="mob-feedback">${controls(s,false,seconds)}</div>` : ''}
+      <div class="mob-action">${t('Finish workout','Training abschliessen')}<em>›</em></div>
+      ${s.phase === 'volume' ? `<div class="mob-feedback">${controls(s,false,seconds)}</div>` : ''}
       <div class="mob-line"></div></div>`;
   }
 
   function describe(s) {
-    const number = Workout.nextSets(s.pump, s.volume);
+    const number = Workout.nextSets(s.volume);
     switch (s.phase) {
       case 'set': return s.sets.length === 1
         ? t('One set down, two to go. Adjust the weight or reps, then log your second set. Nothing in this demo is saved.',
             'Ein Satz ist geschafft, zwei fehlen noch. Passe Gewicht oder Wiederholungen an und erfasse den zweiten Satz. Das Beispiel bleibt auf dieser Seite.')
-        : t('One last set. Log it to see the two questions that help shape next week’s workout.',
-            'Ein letzter Satz. Erfasse ihn und beantworte die beiden Fragen für dein nächstes Training.');
+        : t('One last set. Log it to see the question that helps shape next week’s workout.',
+            'Ein letzter Satz. Erfasse ihn und beantworte die Frage für dein nächstes Training.');
       case 'rest': return t('Set two is in. Your rest timer starts automatically. Add 30 seconds or skip ahead to your last set.',
             'Der zweite Satz ist erfasst. Die Pause startet automatisch. Verlängere sie um 30 Sekunden oder springe zum letzten Satz.');
-      case 'pump': return t('All three sets are in. First, rate how much the bench press worked your chest.',
-            'Alle drei Sätze sind erfasst. Wie stark hat das Bankdrücken deine Brust gefordert?');
-      case 'volume': return t('Now think about all the chest work you did today. Were three sets enough?',
-            'Denke an dein gesamtes Brusttraining von heute. Haben drei Sätze gereicht?');
-      case 'result': return t(`You logged three sets. With these answers Crescive Fit would plan ${number} for next Monday. Compare other answers below.`,
-            `Du hast drei Sätze erfasst. Mit diesen Antworten plant Crescive Fit für nächsten Montag ${number} Sätze. Vergleiche unten andere Antworten.`);
+      case 'volume': return t('All three sets are in. Think about all the chest work you did today. Were three sets enough?',
+            'Alle drei Sätze sind erfasst. Denke an dein gesamtes Brusttraining von heute. Haben drei Sätze gereicht?');
+      case 'result': return t(`You logged three sets. With this answer Crescive Fit would plan ${number} for next Monday. Compare other answers below.`,
+            `Du hast drei Sätze erfasst. Mit dieser Antwort plant Crescive Fit für nächsten Montag ${number} Sätze. Vergleiche unten andere Antworten.`);
     }
   }
 
@@ -166,13 +157,13 @@
     $('#announcement').textContent = state.phase === 'set'
       ? `${log(state.sets.length + 1)}, ${state.kg} kg, ${state.reps} ${reps}`
       : (action === 'add' ? `${rest} ${time(Math.ceil((state.until - Date.now())/1000))}` : describe(state));
-    if (state.phase === 'result') compare(state.volume, state.pump);
-    if (action === 'reset') compare(3,2);
+    if (state.phase === 'result') compare(state.volume);
+    if (action === 'reset') compare(3);
   }
 
   // Compare the volume answer with the same sample exercise, even before logging.
-  function compare(value, pump) {
-    const count = Workout.nextSets(pump,value);
+  function compare(value) {
+    const count = Workout.nextSets(value);
     all('[data-volume]').forEach(el => el.setAttribute('aria-pressed', Number(el.dataset.volume) === value));
     $('.future b').textContent = setCount(count);
     const blocks = $('.future .blocks');
@@ -182,8 +173,6 @@
       ? t('Too much volume takes one set off next week’s plan.', 'Bei zu viel Volumen fällt nächste Woche ein Satz weg.')
       : count === 4
       ? t('Crescive Fit adds one bench press set for your chest next week.', 'Für etwas mehr Brusttraining kommt ein Satz Bankdrücken dazu.')
-      : pump === 3 && value !== 1
-      ? t('The exercise felt like too much, so it gets no extra set.', 'Die Übung hat den Muskel zu stark gefordert. Es kommt kein Satz dazu.')
       : t('The volume felt right, so the number of sets stays the same.', 'Das Volumen war genau richtig. Es bleibt bei drei Sätzen.');
     $('.explain').textContent = `${setCount(count)}. ${why}`;
   }
@@ -192,7 +181,7 @@
     const button = event.target.closest('[data-act]');
     if (button && !button.closest('dialog')) act(button.dataset.act, button);
     const option = event.target.closest('[data-volume]');
-    if (option) compare(Number(option.dataset.volume),state.phase === 'result' ? state.pump : 2);
+    if (option) compare(Number(option.dataset.volume));
   });
 
   const menu = $('.menu');
@@ -240,10 +229,9 @@
   const steps = [
     [[], 'log', t('Log the second set.', 'Erfasse den zweiten Satz.'), t('The target is already there. Tap once to record 80 kg for 10 reps.', 'Das Ziel steht bereit. Ein Tipp erfasst 80 kg und 10 Wiederholungen.')],
     [['log'], 'skip', t('Rest starts right away.', 'Die Pause läuft.'), t('Add 30 seconds if you need them. We’ll skip to the next set.', 'Bei Bedarf ergänzt du 30 Sekunden. Wir springen direkt zum nächsten Satz.')],
-    [['log','skip'], 'log', t('Finish the exercise.', 'Schliesse die Übung ab.'), t('Log the third set. It’s the last chest exercise in this workout.', 'Erfasse den dritten Satz. Bankdrücken ist heute die letzte Brustübung.')],
-    [['log','skip','log'], 'pump:2', t('How did it feel?', 'Wie hat es sich angefühlt?'), t('The bench press worked the chest just right. That’s the first answer.', 'Das Bankdrücken hat die Brust genau richtig gefordert. Das ist die erste Antwort.')],
-    [['log','skip','log','pump:2'], 'volume:3', t('Room for more?', 'Geht noch mehr?'), t('Three sets felt a bit too little for the chest today. That’s the second answer.', 'Drei Sätze für die Brust waren heute etwas zu wenig. Das ist die zweite Antwort.')],
-    [['log','skip','log','pump:2','volume:3'], null, t('One more set next week.', 'Nächste Woche ein Satz mehr.'), t('With automatic set changes on, these answers take this sample workout from three sets to four.', 'Mit automatischer Satzanpassung werden aus drei Sätzen in diesem Beispiel vier.')]
+    [['log','skip'], 'log', t('Finish the exercise.', 'Schliesse die Übung ab.'), t('Log the third set. It’s the only chest exercise in this workout.', 'Erfasse den dritten Satz. Bankdrücken ist heute die einzige Brustübung.')],
+    [['log','skip','log'], 'volume:3', t('Room for more?', 'Geht noch mehr?'), t('Three sets felt a bit too little for the chest today. That’s your answer.', 'Drei Sätze für die Brust waren heute etwas zu wenig. Das ist deine Antwort.')],
+    [['log','skip','log','volume:3'], null, t('One more set next week.', 'Nächste Woche ein Satz mehr.'), t('With automatic set changes on, your answer takes the sample workout from three sets to four.', 'Mit automatischer Satzanpassung werden aus drei Sätzen in diesem Beispiel vier.')]
   ];
   let index, paused, advance, countdown, seconds;
   const pause = $('.pause', tour);
@@ -276,7 +264,7 @@
     $('#tour-title').textContent = title;
     $('#tour-caption').textContent = caption;
     $('.back',tour).disabled = i === 0;
-    $('.next',tour).textContent = i === steps.length-1 ? t('Try it','Testen') : t(`Next · ${i+1}/6`,`Weiter · ${i+1}/6`);
+    $('.next',tour).textContent = i === steps.length-1 ? t('Try it','Testen') : t(`Next · ${i+1}/${steps.length}`,`Weiter · ${i+1}/${steps.length}`);
     playback(paused);
   }
   $('.tour-open').onclick = () => { paused = motion.matches; slide(0); tour.showModal(); };
