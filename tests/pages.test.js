@@ -6,11 +6,12 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const site = 'https://crescive.fit/';
+const imprint = locale => locale ? 'impressum.html' : 'imprint.html';
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 for (const locale of ['', 'de/']) {
   test(`/${locale} keeps local navigation, images and scripts available`, () => {
-    for (const file of ['index.html','privacy.html','support.html','404.html']) {
+    for (const file of ['index.html','privacy.html','support.html','404.html',imprint(locale)]) {
       const html = read(locale + file);
       const base = new URL(html.match(/<base href="([^"]+)"/)?.[1] || locale + file, site);
       const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
@@ -54,7 +55,7 @@ test('link previews use the current CF artwork at a new URL whenever it changes'
   assert.deepEqual(fs.readFileSync(path.join(root, image)), artwork);
 
   for (const locale of ['', 'de/']) {
-    for (const file of ['index.html', 'privacy.html', 'support.html', '404.html']) {
+    for (const file of ['index.html', 'privacy.html', 'support.html', '404.html', imprint(locale)]) {
       const html = read(locale + file);
       const meta = property => html.match(new RegExp(`<meta property="${property}" content="([^"]+)"`))?.[1];
       assert.equal(meta('og:image'), site + image, locale + file);
@@ -63,5 +64,15 @@ test('link previews use the current CF artwork at a new URL whenever it changes'
       assert.equal(Number(meta('og:image:height')), artwork.readUInt32BE(20));
       assert.match(meta('og:image:alt'), /Crescive Fit/);
     }
+  }
+});
+
+test('every page links the imprint, and it names the address the privacy policy names', () => {
+  for (const locale of ['', 'de/']) {
+    for (const file of ['index.html', 'privacy.html', 'support.html', '404.html', imprint(locale)]) {
+      assert.match(read(locale + file).split('<footer')[1], new RegExp(`href="${imprint(locale)}"`), locale + file);
+    }
+    const [, street, town] = read(locale + imprint(locale)).match(/<address>[^<]+<br>([^<]+)<br>([^<]+)<br>/);
+    assert.ok(read(locale + 'privacy.html').includes(`${street}, ${town}`), locale);
   }
 });

@@ -14,7 +14,7 @@ This example has one chest exercise, Focus priority and automatic set changes en
 
 The local image `assets/bench.webp` is a generated photograph with blank screens. The device controls sit over it in `assets/home.css`. The two typefaces are self-hosted with their SIL Open Font Licenses in `assets/`. The CF icon, Apple touch icon and favicon come from `docs/brand/web` in the app repository.
 
-Link previews and page logos use a copy of `assets/icon.png` named `assets/crescive-fit-<hash>.png`, where `<hash>` is the first eight characters of the file’s SHA-256 digest. When the artwork changes, use a new filename on all eight pages and keep the old URLs working for earlier shares. The favicon and Apple touch icon use their own hashes in `?v=`.
+Link previews and page logos use a copy of `assets/icon.png` named `assets/crescive-fit-<hash>.png`, where `<hash>` is the first eight characters of the file’s SHA-256 digest. When the artwork changes, use a new filename on all ten pages and keep the old URLs working for earlier shares. The favicon and Apple touch icon use their own hashes in `?v=`.
 
 The gallery uses real screenshots with demo data. For both languages, check these images against each release and update copy, alt text, dimensions and support answers together. Keep the same file names for the site.
 
@@ -30,6 +30,6 @@ The images are unchanged copies from `docs/store/screenshots` in the app reposit
 
 ## Hosting and release
 
-GitHub Pages serves the root of `main` at https://crescive.fit. Keep the marketing URL, `/privacy`, `/support`, their `/de/` counterparts and `support@crescive.fit` stable. The app and App Store Connect use them. The 404 pages use absolute base URLs so nested paths work. DNS and mail are managed in `florezflow/florezflow`. See `DNS.md`.
+GitHub Pages serves the root of `main` at https://crescive.fit. Keep the marketing URL, `/privacy`, `/support`, `/imprint`, their `/de/` counterparts (`/de/impressum`) and `support@crescive.fit` stable. The app and App Store Connect use them. The 404 pages use absolute base URLs so nested paths work. DNS and mail are managed in `florezflow/florezflow`. See `DNS.md`.
 
 The app is a one-time purchase with no subscription. Keep the prelaunch wording in both languages until the App Store product page is public, then use its official badge and URL. Update the policy date in both languages whenever the policy changes. The policy and the support answers were last compared with 0.41.1. The policy speaks in the first person and promises to delete support emails within 12 months.
