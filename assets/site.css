@@ -135,3 +135,4 @@ body:has(.missing) footer { margin-top: 0 }
   details[open] summary::after { content: "−" }
   .button { border: 1px solid }
 }
+address { font-style: normal; }
