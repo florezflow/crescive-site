@@ -76,3 +76,20 @@ test('every page links the imprint, and it names the address the privacy policy 
     assert.ok(read(locale + 'privacy.html').includes(`${street}, ${town}`), locale);
   }
 });
+
+test('each gallery screen has localised alt text and reserves its actual image size', () => {
+  for (const locale of ['', 'de/']) {
+    const html = read(locale + 'index.html');
+    const frames = [...html.matchAll(/<div class="frame[^"]*"><img ([^>]+)>/g)];
+    assert.equal(frames.length, (html.match(/<details name="features"/g) || []).length);
+    for (const [, image] of frames) {
+      const attr = name => image.match(new RegExp(name + '="([^"]+)"'))?.[1];
+      const file = attr('src');
+      assert.ok(attr('alt')?.trim(), file);
+      assert.ok(file.endsWith(locale ? '-de.png' : '-en.png'), file);
+      const png = fs.readFileSync(path.join(root, locale, file));
+      assert.equal(Number(attr('width')), png.readUInt32BE(16), file);
+      assert.equal(Number(attr('height')), png.readUInt32BE(20), file);
+    }
+  }
+});

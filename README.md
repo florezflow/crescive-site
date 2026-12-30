@@ -6,7 +6,7 @@ The English and Swiss German site for Crescive Fit on iPhone and Apple Watch. Op
 
 Run `node --test` from this folder. The tests check the workout rules, deadlines, local links and language parity.
 
-The visitor joins Upper A in week 2 with the first bench press set logged. The Watch, large controls and desktop iPhone share one workout in memory. Last week’s 77.5 kg × 10 gives a target of 80 kg × 10. Adjust the load to recalculate the suggested reps, log set two, add 30 seconds or skip rest, then log set three. Rate the chest volume, compare next Monday’s set count and reset the demo.
+The visitor joins Upper A in week 2 with the first bench press set logged. The Watch, large controls and desktop iPhone share one workout in memory. Last week’s 77.5 kg × 10 gives a target of 80 kg × 10. Adjust the load to recalculate the suggested reps, log set two, add 30 seconds or skip rest, then log set three. Use the large controls to undo either new set. Its values stay in place for correction and the rest timer stops. The volume question previews next Monday’s set count for each answer. Choose an answer, compare the result and reset the demo.
 
 This example has one chest exercise, Focus priority and automatic set changes enabled. Since 0.39.0 the app asks for the volume alone when a muscle group has a single exercise that day, so set three leads straight to the volume question. Far too little and a bit too little plan four sets, just right three, too much two. Check changes to `assets/workout.js` against `ProgressionKit` and `docs/progression.md` in `florezflow/crescive`. The walkthrough uses a separate workout and has five steps. It starts paused with reduced motion. Check both languages with touch, keyboard, an expired timer, pause, replay and JavaScript disabled.
 
@@ -20,16 +20,20 @@ The gallery uses real screenshots with demo data. For both languages, check thes
 
 | App capture | Website asset |
 |---|---|
-| iPhone, 03-workout-running | workout-{en,de}.png |
-| iPhone, 04-weeks | weeks-{en,de}.png |
-| iPhone, 07-history | history-{en,de}.png |
-| iPhone, 08-measurements | measurements-{en,de}.png |
+| iPhone, 01-set-focus | focus-{en,de}.png |
+| iPhone, 02-next-week | next-week-{en,de}.png |
+| iPhone, 03-record | record-{en,de}.png |
+| iPhone, 05-workout-running | workout-{en,de}.png |
+| iPhone, 06-weeks | weeks-{en,de}.png |
+| iPhone, 07-summary | summary-{en,de}.png |
+| iPhone, 09-history | history-{en,de}.png |
+| iPhone, 10-measurements | measurements-{en,de}.png |
 | Watch, 01-set-now | watch-{en,de}.png |
 
-The images are unchanged copies from `docs/store/screenshots` in the app repository (`iphone-{en,de}`, `watch-{en,de}`), taken with 1.1.0. `scripts/screenshots.sh` there takes them again. Full-page references in `docs/screens` show both languages at 390 and 1280 pixels wide with reduced motion.
+The images are unchanged copies from `docs/store/screenshots` in the app repository (`iphone-{en,de}`, `watch-{en,de}`), taken with 1.5.0. `scripts/screenshots.sh` there takes them again. Full-page references in `docs/screens` show both languages at 390 and 1280 pixels wide after the entrance animations finish.
 
 ## Hosting and release
 
 GitHub Pages serves the root of `main` at https://crescive.fit. Keep the marketing URL, `/privacy`, `/support`, `/imprint`, their `/de/` counterparts (`/de/impressum`) and `support@crescive.fit` stable. The app and App Store Connect use them. The 404 pages use absolute base URLs so nested paths work. DNS and mail are managed in `florezflow/florezflow`. See `DNS.md`.
 
-The app is a one-time purchase with no subscription. Keep the prelaunch wording in both languages until the App Store product page is public, then use its official badge and URL. Update the policy date in both languages whenever the policy changes. The policy and the support answers were last compared with 1.2.1. The policy speaks in the first person and promises to delete support emails within 12 months.
+The app is a one-time purchase with no subscription. Keep the prelaunch wording in both languages until the App Store product page is public, then use its official badge and URL. Update the policy date in both languages whenever the policy changes. The policy and the support answers were last compared with 1.5.0. The policy speaks in the first person and promises to delete support emails within 12 months.

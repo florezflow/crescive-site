@@ -78,3 +78,28 @@ test('double taps, out-of-order controls and malformed choices do nothing', () =
     for (const action of actions) assert.equal(step(state, action), state);
   }
 });
+
+test('undo cancels rest and reopens the logged weight and reps, including after a skip or timeout', () => {
+  const edited = step(step(start(), 'kg+'), 'reps-');
+  const rest = step(step(edited, 'log', 100), 'add', 200);
+  for (const state of [rest, step(rest, 'skip'), step(rest, 'tick', rest.until)]) {
+    const reopened = step(state, 'undo');
+    assert.deepEqual(reopened, edited);
+    assert.equal(step(reopened, 'tick', rest.until), reopened);
+    assert.equal(step(reopened, 'undo'), reopened);
+    assert.equal(step(reopened, 'log', 500).until, 120500);
+  }
+});
+
+test('undo from feedback edits the third set and asks again before the plan is shown', () => {
+  const third = step(step(step(start(), 'log'), 'skip'), 'reps-');
+  const volume = step(third, 'log');
+  const restored = step(volume, 'undo');
+  assert.deepEqual(restored, third);
+  const corrected = step(step(restored, 'reps+'), 'log');
+  assert.equal(corrected.sets.length, 3);
+  assert.equal(corrected.sets[2].reps, 10);
+  assert.equal(corrected.phase, 'volume');
+  const result = step(corrected, 'volume:2');
+  assert.equal(step(result, 'undo'), result);
+});
