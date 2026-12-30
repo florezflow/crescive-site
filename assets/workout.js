@@ -29,6 +29,12 @@ const Workout = (() => {
   function step(state, action, nowMs = 0) {
     if (action === 'reset') return start();
 
+    // Set one is the starting point of the demo. Only reopen a set the visitor logged.
+    if (action === 'undo' && state.sets.length > 1 && state.phase !== 'result') {
+      return { ...state, ...state.sets.at(-1), sets: state.sets.slice(0, -1),
+        phase: 'set', started: 0, until: 0 };
+    }
+
     if (state.phase === 'set') {
       if (action === 'kg+' || action === 'kg-') {
         const kg = Math.max(0, Math.min(2000, state.kg + (action === 'kg+' ? 2.5 : -2.5)));

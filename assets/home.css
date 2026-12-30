@@ -192,6 +192,9 @@ h1 em { font-style:normal; color:var(--lav); display:block }
 .work-card .rest-controls { margin-top:10px }
 .work-card .question { font-weight:600; font-size:1.38rem; letter-spacing:-.02em; line-height:1.25; text-wrap:balance; margin-bottom:8px }
 .work-card .choices button { min-height:55px }
+.work-card .choices small { display:block; font-size:.9rem; margin-top:4px; color:var(--ink); font-weight:520 }
+.work-card .preview-label { color:var(--soft); font-size:.92rem }
+.work-card .undo { align-self:center; min-height:44px; padding:6px 16px; color:var(--lav); background:transparent }
 .work-card .result-count { font-size:2.8rem; color:var(--lav); font-weight:700; letter-spacing:-.03em }
 #progression { grid-template-columns:1.08fr .92fr }
 #progression .story { grid-column:2; grid-row:1 }
@@ -219,6 +222,7 @@ details { border-bottom:1px solid var(--line) }
 details[open] summary { color:var(--lav) }
 details[open] svg:last-child { transform:rotate(45deg) }
 details p { color:var(--soft); text-wrap:pretty; margin-bottom:24px; font-size:1.06rem; line-height:1.58 }
+.features summary { padding-block:16px }
 .features p { margin-left:38px; padding-right:12px }
 .gallery { display:none }
 .ready .gallery { display:grid; place-items:center; height:clamp(550px,49vw,706px); border-radius:28px; overflow:hidden; position:relative;

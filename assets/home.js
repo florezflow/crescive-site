@@ -14,7 +14,7 @@
   const volume = [t('Far too little','Viel zu wenig'), t('Just right','Genau richtig'), t('Too much','Zu viel'), t('A bit too little','Etwas zu wenig')];
   const again = t('Try again', 'Nochmals');
   const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 5"/></svg>';
-  const longVolume = t('Chest: how was the volume?', 'Brust: Wie war das Volumen?');
+  const longVolume = t('How was the chest volume?', 'Wie war das Volumen für die Brust?');
   const time = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   const percent = (s, seconds) => 100 * seconds / ((s.until - s.started) / 1000);
   const clock = seconds => `<span data-clock>${time(seconds)}</span>`;
@@ -41,7 +41,7 @@
   }
 
   // The same actions work on the watch, in the large controls, and in the tour.
-  function controls(s, small, seconds) {
+  function controls(s, small, seconds, interactiveCard = false) {
     const eyebrow = title => small ? `<p class="exercise">${title}</p>` : '';
     const button = (action, label) => `<button class="wide" data-act="${action}">${label}</button>`;
     switch (s.phase) {
@@ -55,7 +55,11 @@
       case 'volume':
         return `${eyebrow(t('Chest','Brust'))}
           <p class="question">${small ? t('How was the volume?', 'Wie war das Volumen?') : longVolume}</p>
-          <div class="choices">${[0,3,1,2].map(n => `<button data-act="volume:${n}">${volume[n]}</button>`).join('')}</div>`;
+          ${interactiveCard ? `<p class="preview-label">${nextWeek}</p>` : ''}
+          <div class="choices">${[0,3,1,2].map(n => {
+            const preview = interactiveCard ? `<small>${setCount(Workout.nextSets(n))}</small>` : '';
+            return `<button data-act="volume:${n}">${volume[n]}${preview}</button>`;
+          }).join('')}</div>`;
       case 'result':
         return `${eyebrow(nextWeek)}<strong class="result-count">${setCount(Workout.nextSets(s.volume))}</strong>
           <p class="next-up">${small ? bench : t('Next week’s bench press preview','Vorschau fürs nächste Bankdrücken')}</p>
@@ -104,14 +108,14 @@
     const number = Workout.nextSets(s.volume);
     switch (s.phase) {
       case 'set': return s.sets.length === 1
-        ? t('One set down, two to go. Adjust the weight or reps, then log your second set. Nothing in this demo is saved.',
-            'Ein Satz ist geschafft, zwei fehlen noch. Passe Gewicht oder Wiederholungen an und erfasse den zweiten Satz. Das Beispiel bleibt auf dieser Seite.')
+        ? t('Last week you pressed 77.5 kg for 10 reps. Try 80 kg today. Adjust the weight or reps and log set two. Nothing is saved.',
+            'Letzte Woche hast du 77.5 kg zehnmal gedrückt. Heute sind 80 kg das Ziel. Passe Gewicht oder Wiederholungen an und erfasse Satz zwei. Die Demo speichert nichts.')
         : t('One last set. Log it to see the question that helps shape next week’s workout.',
             'Ein letzter Satz. Erfasse ihn und beantworte die Frage für dein nächstes Training.');
-      case 'rest': return t('Set two is in. Your rest timer starts automatically. Add 30 seconds or skip ahead to your last set.',
-            'Der zweite Satz ist erfasst. Die Pause startet automatisch. Verlängere sie um 30 Sekunden oder springe zum letzten Satz.');
-      case 'volume': return t('All three sets are in. Think about all the chest work you did today. Were three sets enough?',
-            'Alle drei Sätze sind erfasst. Denke an dein gesamtes Brusttraining von heute. Haben drei Sätze gereicht?');
+      case 'rest': return t('Your rest timer started with set two. Need to correct it? Undo the set to stop the timer and edit your numbers.',
+            'Mit dem zweiten Satz hat die Pause begonnen. Machst du den Satz rückgängig, endet die Pause und du kannst deine Werte korrigieren.');
+      case 'volume': return t('Were three sets enough for your chest? Each answer shows how many sets you’ll get next Monday.',
+            'Waren drei Sätze für die Brust genug? Bei jeder Antwort siehst du, wie viele Sätze nächsten Montag anstehen.');
       case 'result': return t(`You logged three sets. With this answer Crescive Fit would plan ${number} for next Monday. Compare other answers below.`,
             `Du hast drei Sätze erfasst. Mit dieser Antwort plant Crescive Fit für nächsten Montag ${number} Sätze. Vergleiche unten andere Antworten.`);
     }
@@ -136,7 +140,11 @@
       const done = state.sets[i];
       return `<span class="${done ? 'done' : i === state.sets.length ? 'active' : ''}">${done ? check : ''}${done ? `${done.kg} × ${done.reps}` : t(`Set ${i+1}`,`Satz ${i+1}`)}</span>`;
     }).join('');
-    full.innerHTML = controls(state, false, left);
+    const count = state.sets.length;
+    const undo = count > 1 && state.phase !== 'result'
+      ? `<button class="undo" data-act="undo">${t(`Undo set ${count}`, `Satz ${count} rückgängig machen`)}</button>`
+      : '';
+    full.innerHTML = controls(state, false, left, true) + undo;
     full.classList.toggle('show', changed);
     if (state.phase === 'rest') updateTime();
   }
@@ -151,12 +159,14 @@
     $('.hint').hidden = action !== 'reset';
     render(changed);
     if (region) {
-      const target = $(`[data-act="${action}"]:not(:disabled)`,region) || $('.wide',region) || $('button:not(:disabled)',region);
+      const target = (action !== 'undo' && $(`[data-act="${action}"]:not(:disabled)`,region)) ||
+        $('.wide',region) || $('button:not(:disabled)',region);
       target?.focus({preventScroll:true});
     }
-    $('#announcement').textContent = state.phase === 'set'
+    const correction = action === 'undo' ? t('Set reopened. ', 'Satz wieder offen. ') : '';
+    $('#announcement').textContent = correction + (state.phase === 'set'
       ? `${log(state.sets.length + 1)}, ${state.kg} kg, ${state.reps} ${reps}`
-      : (action === 'add' ? `${rest} ${time(Math.ceil((state.until - Date.now())/1000))}` : describe(state));
+      : (action === 'add' ? `${rest} ${time(Math.ceil((state.until - Date.now())/1000))}` : describe(state)));
     if (state.phase === 'result') compare(state.volume);
     if (action === 'reset') compare(3);
   }
