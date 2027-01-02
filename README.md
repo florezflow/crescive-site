@@ -30,10 +30,10 @@ The gallery uses real screenshots with demo data. For both languages, check thes
 | iPhone, 10-measurements | measurements-{en,de}.png |
 | Watch, 01-set-now | watch-{en,de}.png |
 
-The images are unchanged copies from `docs/store/screenshots` in the app repository (`iphone-{en,de}`, `watch-{en,de}`), taken with 1.5.0. `scripts/screenshots.sh` there takes them again. Full-page references in `docs/screens` show both languages at 390 and 1280 pixels wide after the entrance animations finish.
+The images are unchanged copies from `docs/store/screenshots` in the app repository (`iphone-{en,de}`, `watch-{en,de}`), taken with 1.11.1. `scripts/screenshots.sh` there takes them again. Full-page references in `docs/screens` show both languages at 390 and 1280 pixels wide after the entrance animations finish.
 
 ## Hosting and release
 
 GitHub Pages serves the root of `main` at https://crescive.fit. Keep the marketing URL, `/privacy`, `/support`, `/imprint`, their `/de/` counterparts (`/de/impressum`) and `support@crescive.fit` stable. The app and App Store Connect use them. The 404 pages use absolute base URLs so nested paths work. DNS and mail are managed in `florezflow/florezflow`. See `DNS.md`.
 
-The app is a one-time purchase with no subscription. Keep the prelaunch wording in both languages until the App Store product page is public, then use its official badge and URL. Update the policy date in both languages whenever the policy changes. The policy and the support answers were last compared with 1.5.0. The policy speaks in the first person and promises to delete support emails within 12 months.
+The app is free to download: 21 days of trial, then a one-time unlock, no subscription. Keep the prelaunch wording in both languages until the App Store product page is public, then use its official badge and URL. Update the policy date in both languages whenever the policy changes. The policy and the support answers were last compared with 1.11.0. The policy speaks in the first person and promises to delete support emails within 12 months.
