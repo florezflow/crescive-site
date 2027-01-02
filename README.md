@@ -30,7 +30,7 @@ The gallery uses real screenshots with demo data. For both languages, check thes
 | iPhone, 10-measurements | measurements-{en,de}.png |
 | Watch, 01-set-now | watch-{en,de}.png |
 
-The images are unchanged copies from `docs/store/screenshots` in the app repository (`iphone-{en,de}`, `watch-{en,de}`), taken with 1.5.0. `scripts/screenshots.sh` there takes them again. Full-page references in `docs/screens` show both languages at 390 and 1280 pixels wide after the entrance animations finish.
+The images are unchanged copies from `docs/store/screenshots` in the app repository (`iphone-{en,de}`, `watch-{en,de}`), taken with 1.11.1. `scripts/screenshots.sh` there takes them again. Full-page references in `docs/screens` show both languages at 390 and 1280 pixels wide after the entrance animations finish.
 
 ## Hosting and release
 
